@@ -1,0 +1,2231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin Arsip Story — Tambah Media ke GitHub</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
+
+    :root {
+      color-scheme: dark;
+      --bg-deep:     #07080f;
+      --bg-mid:      #0c0e1a;
+      --bg-card:     rgba(255, 255, 255, 0.035);
+      --bg-input:    rgba(0, 0, 0, 0.38);
+      --border:      rgba(168, 85, 247, 0.30);
+      --border-glow: rgba(0, 212, 255, 0.42);
+      --text:        rgba(217, 243, 255, 0.85);
+      --text-bright: #e6f7ff;
+      --muted:       #848cb5;
+      --dim:         #52597c;
+      --cyan:        #00d4ff;
+      --purple:      #a855f7;
+      --green:       #22d97a;
+      --danger:      #ff5d7a;
+      --warn:        #ffb84d;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      padding: 20px 14px 48px;
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      background-color: #07080f !important;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(0, 212, 255, 0.09), transparent),
+        radial-gradient(ellipse 60% 40% at 85% 100%, rgba(168, 85, 247, 0.10), transparent),
+        radial-gradient(ellipse 50% 50% at 10% 80%, rgba(0, 212, 255, 0.05), transparent),
+        linear-gradient(160deg, #07080f 0%, #0a0c17 50%, #0c0e1c 100%) !important;
+      overflow-x: clip;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.012) 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, black, transparent 75%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, black, transparent 75%);
+      z-index: 0;
+    }
+
+    @keyframes shellEnter {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .cu-shell {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      gap: 14px;
+      max-width: 500px;
+      margin: 0 auto;
+      width: 100%;
+      animation: shellEnter 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .cu-header,
+    .cu-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(20px) saturate(1.4);
+      -webkit-backdrop-filter: blur(20px) saturate(1.4);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.45),
+        0 1px 0 rgba(255, 255, 255, 0.06) inset,
+        0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+    }
+
+    .cu-header {
+      padding: 18px 18px 16px;
+      text-align: center;
+      display: grid;
+      gap: 8px;
+    }
+
+    h1 {
+      font-size: 20px;
+      line-height: 1.2;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #00d4ff 0%, #a855f7 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .cu-subtitle {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .conn-pill {
+      justify-self: center;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      border: 1px solid rgba(255, 184, 77, 0.45);
+      background: rgba(255, 184, 77, 0.10);
+      color: var(--warn);
+    }
+
+    .conn-pill::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .conn-pill.ok {
+      border-color: rgba(34, 217, 122, 0.48);
+      background: rgba(34, 217, 122, 0.10);
+      color: var(--green);
+    }
+
+    .cu-card {
+      display: grid;
+      gap: 14px;
+      padding: 15px;
+    }
+
+    /* Panel lipat Koneksi GitHub */
+    details.panel-lipat {
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    details.panel-lipat summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--text-bright);
+      user-select: none;
+    }
+
+    details.panel-lipat summary::-webkit-details-marker { display: none; }
+
+    details.panel-lipat summary::after {
+      content: "▾";
+      font-size: 13px;
+      color: var(--cyan);
+      transition: transform 200ms ease;
+    }
+
+    details.panel-lipat[open] summary::after {
+      transform: rotate(180deg);
+    }
+
+    .panel-isi {
+      display: grid;
+      gap: 12px;
+      padding: 0 15px 15px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      padding-top: 14px;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    label.lbl,
+    .lbl {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--cyan);
+    }
+
+    .lbl-opt {
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0.02em;
+      font-size: 10px;
+    }
+
+    .type-badge {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      border: 1px solid rgba(0, 212, 255, 0.45);
+      background: rgba(0, 212, 255, 0.12);
+      color: var(--cyan);
+    }
+
+    .type-badge.video {
+      border-color: rgba(168, 85, 247, 0.65);
+      background: rgba(168, 85, 247, 0.14);
+      color: #f3d2ff;
+    }
+
+    .type-badge.youtube {
+      border-color: rgba(255, 70, 85, 0.68);
+      background: rgba(255, 70, 85, 0.14);
+      color: #ffd1d5;
+    }
+
+    .type-badge.gdrive {
+      border-color: rgba(34, 217, 122, 0.58);
+      background: rgba(34, 217, 122, 0.14);
+      color: #c8ffe0;
+    }
+
+    .type-badge[hidden] { display: none; }
+
+    input[type="text"],
+    input[type="url"],
+    input[type="password"],
+    input[type="time"],
+    select {
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 12px;
+      border-radius: 11px;
+      border: 1px solid rgba(168, 85, 247, 0.34);
+      background: var(--bg-input);
+      color: var(--text-bright);
+      font-family: Inter, system-ui, sans-serif;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    input::placeholder {
+      color: var(--dim);
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px rgba(0, 212, 255, 0.16);
+    }
+
+    input:disabled,
+    select:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    select option {
+      background: #0c0e1a;
+      color: #e6f7ff;
+    }
+
+    .input-with-btn {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+      align-items: stretch;
+    }
+
+    .hint {
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .hint code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px;
+      color: var(--text-bright);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      user-select: none;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--cyan);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .cu-divider {
+      height: 1px;
+      margin: 2px 0;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.10) 25%,
+        rgba(255, 255, 255, 0.10) 75%,
+        transparent
+      );
+    }
+
+    /* Preview media */
+    .preview-card {
+      border-radius: 13px;
+      border: 1px solid rgba(0, 212, 255, 0.28);
+      background: rgba(0, 0, 0, 0.36);
+      overflow: hidden;
+      display: grid;
+    }
+
+    .preview-card[hidden] { display: none; }
+
+    .preview-stage {
+      width: 100%;
+      max-height: 260px;
+      min-height: 120px;
+      background: #04050a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .preview-stage img,
+    .preview-stage video {
+      max-width: 100%;
+      max-height: 260px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    .preview-msg {
+      padding: 18px 14px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .preview-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    .preview-foot a {
+      color: var(--cyan);
+      text-decoration: none;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* Kalender visual ala mode Kalender Arsip Story */
+    .kal-box {
+      border-radius: 14px;
+      padding: 11px;
+      background: rgba(0, 0, 0, 0.30);
+      border: 1px solid rgba(168, 85, 247, 0.26);
+      display: grid;
+      gap: 9px;
+    }
+
+    .kal-box[hidden] { display: none; }
+
+    .kal-toolbar {
+      display: grid;
+      grid-template-columns: 36px 1fr 88px 36px;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .kal-toolbar select,
+    .kal-nav-btn {
+      min-height: 36px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      border-radius: 9px;
+    }
+
+    .kal-nav-btn {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-bright);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    .kal-nav-btn:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .kal-hari-header {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+      text-align: center;
+    }
+
+    .kal-hari-header span {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .kal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .kal-sel {
+      aspect-ratio: 1 / 1.05;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      background: rgba(255, 255, 255, 0.025);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 120ms ease, border-color 150ms ease, background 150ms ease;
+    }
+
+    .kal-sel.kosong {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .kal-sel:not(.kosong):hover {
+      border-color: rgba(0, 212, 255, 0.55);
+      color: var(--text-bright);
+    }
+
+    .kal-sel:not(.kosong):active {
+      transform: scale(0.92);
+    }
+
+    .kal-sel.hari-ini {
+      border-color: rgba(168, 85, 247, 0.72);
+      color: #f3d2ff;
+    }
+
+    .kal-sel.terpilih {
+      background: linear-gradient(135deg, rgba(0, 212, 255, 0.28), rgba(168, 85, 247, 0.30));
+      border-color: var(--cyan);
+      color: #ffffff;
+      font-weight: 900;
+      box-shadow: 0 0 14px rgba(0, 212, 255, 0.28);
+    }
+
+    .kal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 2px;
+    }
+
+    .tgl-chip {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--cyan);
+    }
+
+    /* Kelola kategori */
+    .kelola-box {
+      border-radius: 13px;
+      padding: 12px;
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid rgba(0, 212, 255, 0.26);
+      display: grid;
+      gap: 10px;
+    }
+
+    .kelola-box[hidden] { display: none; }
+
+    .cat-list {
+      display: grid;
+      gap: 6px;
+      max-height: 240px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .cat-row {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 36px;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .cat-row input {
+      min-height: 36px;
+      padding: 6px 9px;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .cat-add-row {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr auto;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .cat-add-row input {
+      min-height: 36px;
+      padding: 6px 9px;
+      font-size: 12px;
+    }
+
+    /* Tombol-tombol */
+    .patch-btn,
+    .btn-nav,
+    .btn-mini,
+    .btn-danger {
+      border-radius: 11px;
+      cursor: pointer;
+      font-family: Inter, system-ui, sans-serif;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      transition: transform 160ms ease, box-shadow 180ms ease, border-color 180ms ease, opacity 180ms ease;
+    }
+
+    .patch-btn:active:not(:disabled),
+    .btn-nav:active:not(:disabled),
+    .btn-mini:active:not(:disabled),
+    .btn-danger:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .patch-btn:disabled,
+    .btn-nav:disabled,
+    .btn-mini:disabled,
+    .btn-danger:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .patch-btn {
+      width: 100%;
+      min-height: 46px;
+      padding: 11px 14px;
+      font-size: 12px;
+      color: #ff80ff;
+      background: linear-gradient(135deg, rgba(0, 212, 255, 0.24), rgba(168, 85, 247, 0.24));
+      border: 1px solid rgba(0, 212, 255, 0.50);
+      box-shadow:
+        0 4px 16px rgba(0, 212, 255, 0.18),
+        0 0 22px rgba(168, 85, 247, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .patch-btn.success {
+      background: linear-gradient(135deg, rgba(34, 217, 122, 0.26), rgba(34, 217, 122, 0.14));
+      border-color: var(--green);
+      color: #c8ffe0;
+    }
+
+    .btn-nav {
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 12px;
+      font-size: 11px;
+      color: var(--text-bright);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+    }
+
+    .btn-nav:hover:not(:disabled) {
+      border-color: var(--border-glow);
+      color: var(--cyan);
+      background: rgba(0, 212, 255, 0.07);
+    }
+
+    .btn-mini {
+      min-height: 34px;
+      padding: 6px 10px;
+      font-size: 10px;
+      color: var(--text-bright);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+    }
+
+    .btn-mini:hover:not(:disabled) {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .btn-danger {
+      min-height: 34px;
+      padding: 6px 10px;
+      font-size: 10px;
+      color: #ffd0d9;
+      background: rgba(255, 93, 122, 0.12);
+      border: 1px solid rgba(255, 93, 122, 0.45);
+      border-radius: 9px;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      border-color: var(--danger);
+      background: rgba(255, 93, 122, 0.22);
+    }
+
+    .btn-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+    }
+
+    /* Kotak Output / Pratinjau Baris TXT */
+    .output-box {
+      background: rgba(0, 0, 0, 0.44);
+      border: 1px solid rgba(0, 212, 255, 0.45);
+      padding: 14px 12px 12px;
+      border-radius: 13px;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.5);
+      position: relative;
+      display: grid;
+      gap: 9px;
+    }
+
+    .output-box::before {
+      content: attr(data-label);
+      position: absolute;
+      top: -9px;
+      left: 12px;
+      background: var(--bg-mid);
+      padding: 0 6px;
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      color: var(--purple);
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .line-preview {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      line-height: 1.5;
+      color: var(--cyan);
+      word-break: break-all;
+      white-space: pre-wrap;
+    }
+
+    .status-box {
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.45;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-bright);
+      word-break: break-word;
+    }
+
+    .status-box[hidden] { display: none; }
+
+    .status-box.ok {
+      border-color: rgba(34, 217, 122, 0.55);
+      background: rgba(34, 217, 122, 0.11);
+      color: #caffdf;
+    }
+
+    .status-box.err {
+      border-color: rgba(255, 93, 122, 0.55);
+      background: rgba(255, 93, 122, 0.11);
+      color: #ffd6de;
+    }
+
+    .status-box.warn {
+      border-color: rgba(255, 184, 77, 0.55);
+      background: rgba(255, 184, 77, 0.11);
+      color: #ffe7bf;
+    }
+
+    .status-box a {
+      color: var(--cyan);
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    /* Daftar baris isi file .txt */
+    .file-lines {
+      display: grid;
+      gap: 7px;
+      max-height: 300px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .file-line-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .file-line-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px;
+      line-height: 1.4;
+      color: var(--text);
+      word-break: break-all;
+    }
+
+    .file-line-num {
+      color: var(--purple);
+      font-weight: 800;
+      margin-right: 6px;
+    }
+
+    .auto-note {
+      font-size: 11px;
+      color: var(--warn);
+      line-height: 1.4;
+    }
+
+    .auto-note[hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <main class="cu-shell">
+    <header class="cu-header">
+      <h1>Admin Arsip Story</h1>
+      <p class="cu-subtitle">Input URL Media Otomatis ke File .TXT GitHub</p>
+      <span id="connBadge" class="conn-pill">GitHub belum diatur</span>
+    </header>
+
+    <!-- Panel Pengaturan Koneksi GitHub (token disimpan hanya di localStorage perangkat ini) -->
+    <details id="ghPanel" class="cu-card panel-lipat" open>
+      <summary>Koneksi GitHub</summary>
+      <div class="panel-isi">
+        <div class="field-row">
+          <div class="field">
+            <label class="lbl" for="ghOwner">Username GitHub</label>
+            <input id="ghOwner" type="text" placeholder="misal: budi123" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="field">
+            <label class="lbl" for="ghRepo">Nama Repo</label>
+            <input id="ghRepo" type="text" placeholder="misal: arsip-story" autocomplete="off" spellcheck="false">
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label class="lbl" for="ghBranch">Branch</label>
+            <input id="ghBranch" type="text" value="main" placeholder="main" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="field">
+            <label class="lbl" for="ghFolder">Folder <span class="lbl-opt">(opsional)</span></label>
+            <input id="ghFolder" type="text" placeholder="kosong = root" autocomplete="off" spellcheck="false">
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="lbl" for="ghToken">Personal Access Token (Fine-grained)</label>
+          <div class="input-with-btn">
+            <input id="ghToken" type="password" placeholder="github_pat_..." autocomplete="off" spellcheck="false">
+            <button id="btnToggleToken" class="btn-mini" type="button">Lihat</button>
+          </div>
+          <p class="hint">Token hanya tersimpan di browser perangkat ini (<code>localStorage</code>) dan tidak pernah ditulis ke kode HTML atau repo.</p>
+        </div>
+
+        <div class="btn-grid-3">
+          <button id="btnSaveGh" class="btn-nav" type="button">Simpan</button>
+          <button id="btnTestGh" class="btn-nav" type="button">Tes</button>
+          <button id="btnClearGh" class="btn-danger" type="button">Hapus</button>
+        </div>
+
+        <div id="ghStatusMsg" class="status-box" hidden></div>
+      </div>
+    </details>
+
+    <!-- Form Tambah Media -->
+    <section class="cu-card">
+      <div class="field">
+        <div class="field-head">
+          <label class="lbl" for="inputUrl">URL Foto / Video</label>
+          <span id="detectedBadge" class="type-badge" hidden>FOTO</span>
+        </div>
+        <input
+          id="inputUrl"
+          type="url"
+          inputmode="url"
+          placeholder="https://... (.jpg, .png, .mp4, .mov, YouTube, Drive)"
+          autocomplete="off"
+          spellcheck="false"
+        >
+      </div>
+
+      <div id="previewCard" class="preview-card" hidden>
+        <div id="previewStage" class="preview-stage"></div>
+        <div id="previewFoot" class="preview-foot"></div>
+      </div>
+
+      <div class="field">
+        <label class="lbl" for="inputJudul">Judul / Caption <span class="lbl-opt">(opsional)</span></label>
+        <input id="inputJudul" type="text" placeholder="misal: Jalan Sore" maxlength="120">
+      </div>
+
+      <div id="coverGroup" class="field" hidden>
+        <label class="lbl" for="inputCover">URL Cover / Thumbnail <span class="lbl-opt">(opsional, khusus video)</span></label>
+        <input
+          id="inputCover"
+          type="url"
+          inputmode="url"
+          placeholder="https://.../cover.jpg"
+          autocomplete="off"
+          spellcheck="false"
+        >
+      </div>
+
+      <div class="cu-divider"></div>
+
+      <!-- Pemilih Tanggal ala Kalender Mode Story -->
+      <div class="field">
+        <div class="field-head">
+          <span class="lbl">Tanggal</span>
+          <label class="check-row">
+            <input id="chkPakaiTanggal" type="checkbox" checked>
+            <span>Sertakan tanggal</span>
+          </label>
+        </div>
+
+        <div id="kalenderWrap" class="kal-box">
+          <div class="kal-toolbar">
+            <button id="calPrev" class="kal-nav-btn" type="button" aria-label="Bulan sebelumnya">&lsaquo;</button>
+            <select id="calBulan" aria-label="Pilih bulan"></select>
+            <select id="calTahun" aria-label="Pilih tahun"></select>
+            <button id="calNext" class="kal-nav-btn" type="button" aria-label="Bulan berikutnya">&rsaquo;</button>
+          </div>
+          <div class="kal-hari-header">
+            <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
+          </div>
+          <div id="calGrid" class="kal-grid"></div>
+          <div class="kal-footer">
+            <span id="tanggalTerpilihLabel" class="tgl-chip">-</span>
+            <button id="btnHariIni" class="btn-mini" type="button">Hari Ini</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pemilih Jam -->
+      <div id="jamSection" class="field">
+        <div class="field-head">
+          <span class="lbl">Jam</span>
+          <label class="check-row">
+            <input id="chkPakaiJam" type="checkbox" checked>
+            <span>Sertakan jam</span>
+          </label>
+        </div>
+
+        <div id="jamControls" class="field-row">
+          <input id="inputJam" type="time" aria-label="Pilih jam">
+          <select id="selectZona" aria-label="Pilih zona waktu">
+            <option value="WIB" selected>WIB</option>
+            <option value="WITA">WITA</option>
+            <option value="WIT">WIT</option>
+            <option value="">Tanpa zona</option>
+          </select>
+        </div>
+
+        <div class="btn-grid-2">
+          <button id="btnSekarang" class="btn-mini" type="button">Tgl &amp; Jam Sekarang</button>
+          <button id="btnKosongJam" class="btn-mini" type="button">Kosongkan Jam</button>
+        </div>
+      </div>
+
+      <div class="cu-divider"></div>
+
+      <!-- Kategori / File .txt Tujuan -->
+      <div class="field">
+        <div class="field-head">
+          <label class="lbl" for="selectKategori">Kategori / File Tujuan</label>
+          <button id="btnToggleKelola" class="btn-mini" type="button">Kelola Kategori</button>
+        </div>
+        <select id="selectKategori"></select>
+        <label class="check-row">
+          <input id="chkAutoTahun" type="checkbox" checked>
+          <span>Otomatis ikuti tahun dari tanggal (mis. 2024 &rarr; 2024.txt)</span>
+        </label>
+        <div id="autoYearNote" class="auto-note" hidden></div>
+
+        <!-- Panel edit/tambah/hapus kategori -->
+        <div id="kelolaPanel" class="kelola-box" hidden>
+          <p class="hint">Ubah label atau nama file (ekstensi <code>.txt</code> otomatis ditambahkan bila belum ada). Daftar ini tersimpan di browser perangkatmu.</p>
+          <div id="catList" class="cat-list"></div>
+          <button id="btnSaveCats" class="btn-mini" type="button">Simpan Perubahan Kategori</button>
+
+          <div class="cu-divider"></div>
+          <span class="lbl">Tambah Kategori Baru</span>
+          <div class="cat-add-row">
+            <input id="newCatLabel" type="text" placeholder="Label (mis: 2028)">
+            <input id="newCatFile" type="text" placeholder="File (mis: 2028.txt)">
+            <button id="btnAddCat" class="btn-mini" type="button">Tambah</button>
+          </div>
+
+          <div class="btn-grid-2">
+            <button id="btnCopyDaftarFile" class="btn-mini" type="button">Salin daftarFile</button>
+            <button id="btnResetCat" class="btn-danger" type="button">Reset 2009–2027</button>
+          </div>
+          <div id="catStatusMsg" class="status-box" hidden></div>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label class="lbl" for="selectPosisi">Posisi Baris</label>
+          <select id="selectPosisi">
+            <option value="bawah" selected>Paling bawah</option>
+            <option value="atas">Paling atas</option>
+          </select>
+        </div>
+        <div class="field" style="align-content:end;">
+          <label class="check-row" style="min-height:42px;">
+            <input id="chkCekDuplikat" type="checkbox" checked>
+            <span>Cegah URL duplikat</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="output-box" data-label="PRATINJAU BARIS .TXT">
+        <div id="barisPreview" class="line-preview">(Isi URL media untuk melihat hasil baris)</div>
+        <div class="btn-grid-2">
+          <button id="btnCopyBaris" class="btn-mini" type="button">Salin Baris</button>
+          <button id="btnResetForm" class="btn-mini" type="button">Reset Input</button>
+        </div>
+      </div>
+
+      <button id="btnSubmit" class="patch-btn" type="button">Submit ke GitHub</button>
+      <div id="submitFeedback" class="status-box" hidden></div>
+    </section>
+
+    <!-- Panel Cek Isi File & Hapus Baris Salah Input -->
+    <details id="riwayatPanel" class="cu-card panel-lipat">
+      <summary>Lihat &amp; Hapus Isi File Terpilih</summary>
+      <div class="panel-isi">
+        <p class="hint">Membaca langsung isi file kategori yang sedang dipilih dari GitHub. Baris paling bawah ditampilkan paling atas.</p>
+        <button id="btnLoadFile" class="btn-nav" type="button">Muat Isi File</button>
+        <div id="fileStatusMsg" class="status-box" hidden></div>
+        <div id="fileLinesList" class="file-lines"></div>
+      </div>
+    </details>
+  </main>
+
+  <script>
+    const KEY_GH_CFG = "arsip_admin_gh_cfg_v1";
+    const KEY_CATS   = "arsip_admin_categories_v1";
+
+    const NAMA_BULAN = [
+      "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+      "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+    ];
+
+    function buatKategoriDefault() {
+      const list = [];
+      for (let y = 2009; y <= 2027; y++) {
+        list.push({ label: String(y), file: `${y}.txt` });
+      }
+      return list;
+    }
+
+    // State aplikasi
+    const nowInit = new Date();
+    let todayStr = formatYmd(nowInit.getFullYear(), nowInit.getMonth() + 1, nowInit.getDate());
+    let selectedDate = todayStr;
+    let viewYear = Math.min(Math.max(nowInit.getFullYear(), 2009), 2030);
+    let viewMonth = nowInit.getMonth(); // 0..11
+    let categories = muatKategori();
+    let ghCfg = muatKonfigGh();
+    let previewTimer = null;
+    let lastLoadedPath = "";
+
+    // Elemen DOM
+    const connBadge = document.getElementById("connBadge");
+    const ghPanel = document.getElementById("ghPanel");
+    const ghOwner = document.getElementById("ghOwner");
+    const ghRepo = document.getElementById("ghRepo");
+    const ghBranch = document.getElementById("ghBranch");
+    const ghFolder = document.getElementById("ghFolder");
+    const ghToken = document.getElementById("ghToken");
+    const btnToggleToken = document.getElementById("btnToggleToken");
+    const btnSaveGh = document.getElementById("btnSaveGh");
+    const btnTestGh = document.getElementById("btnTestGh");
+    const btnClearGh = document.getElementById("btnClearGh");
+    const ghStatusMsg = document.getElementById("ghStatusMsg");
+
+    const inputUrl = document.getElementById("inputUrl");
+    const detectedBadge = document.getElementById("detectedBadge");
+    const previewCard = document.getElementById("previewCard");
+    const previewStage = document.getElementById("previewStage");
+    const previewFoot = document.getElementById("previewFoot");
+    const inputJudul = document.getElementById("inputJudul");
+    const coverGroup = document.getElementById("coverGroup");
+    const inputCover = document.getElementById("inputCover");
+
+    const chkPakaiTanggal = document.getElementById("chkPakaiTanggal");
+    const kalenderWrap = document.getElementById("kalenderWrap");
+    const calPrev = document.getElementById("calPrev");
+    const calBulan = document.getElementById("calBulan");
+    const calTahun = document.getElementById("calTahun");
+    const calNext = document.getElementById("calNext");
+    const calGrid = document.getElementById("calGrid");
+    const tanggalTerpilihLabel = document.getElementById("tanggalTerpilihLabel");
+    const btnHariIni = document.getElementById("btnHariIni");
+
+    const jamSection = document.getElementById("jamSection");
+    const chkPakaiJam = document.getElementById("chkPakaiJam");
+    const inputJam = document.getElementById("inputJam");
+    const selectZona = document.getElementById("selectZona");
+    const btnSekarang = document.getElementById("btnSekarang");
+    const btnKosongJam = document.getElementById("btnKosongJam");
+
+    const selectKategori = document.getElementById("selectKategori");
+    const chkAutoTahun = document.getElementById("chkAutoTahun");
+    const autoYearNote = document.getElementById("autoYearNote");
+    const btnToggleKelola = document.getElementById("btnToggleKelola");
+    const kelolaPanel = document.getElementById("kelolaPanel");
+    const catList = document.getElementById("catList");
+    const btnSaveCats = document.getElementById("btnSaveCats");
+    const newCatLabel = document.getElementById("newCatLabel");
+    const newCatFile = document.getElementById("newCatFile");
+    const btnAddCat = document.getElementById("btnAddCat");
+    const btnCopyDaftarFile = document.getElementById("btnCopyDaftarFile");
+    const btnResetCat = document.getElementById("btnResetCat");
+    const catStatusMsg = document.getElementById("catStatusMsg");
+
+    const selectPosisi = document.getElementById("selectPosisi");
+    const chkCekDuplikat = document.getElementById("chkCekDuplikat");
+    const barisPreview = document.getElementById("barisPreview");
+    const btnCopyBaris = document.getElementById("btnCopyBaris");
+    const btnResetForm = document.getElementById("btnResetForm");
+    const btnSubmit = document.getElementById("btnSubmit");
+    const submitFeedback = document.getElementById("submitFeedback");
+
+    const btnLoadFile = document.getElementById("btnLoadFile");
+    const fileStatusMsg = document.getElementById("fileStatusMsg");
+    const fileLinesList = document.getElementById("fileLinesList");
+
+    // Helper dasar
+    function pad2(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function formatYmd(y, m, d) {
+      return `${y}-${pad2(m)}-${pad2(d)}`;
+    }
+
+    function formatTanggalIndo(ymd) {
+      if (!ymd) return "Tanpa tanggal";
+      const [y, m, d] = ymd.split("-").map(Number);
+      return `${d} ${NAMA_BULAN[m - 1]} ${y}`;
+    }
+
+    function tampilStatus(el, tipe, isi, isLinkObj = null) {
+      el.className = `status-box ${tipe || ""}`.trim();
+      el.textContent = isi;
+      if (isLinkObj && isLinkObj.url && isLinkObj.label) {
+        el.appendChild(document.createTextNode(" "));
+        const a = document.createElement("a");
+        a.href = isLinkObj.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = isLinkObj.label;
+        el.appendChild(a);
+      }
+      el.hidden = false;
+    }
+
+    function sembunyikanStatus(el) {
+      el.hidden = true;
+      el.textContent = "";
+      el.className = "status-box";
+    }
+
+    async function salinTeks(teks) {
+      try {
+        await navigator.clipboard.writeText(teks);
+        return true;
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = teks;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand("copy"); } catch {}
+        ta.remove();
+        return ok;
+      }
+    }
+
+    // Normalisasi path & nama file
+    function normalisasiFolder(raw) {
+      return (raw || "")
+        .trim()
+        .replace(/\\/g, "/")
+        .split("/")
+        .map((s) => s.trim())
+        .filter((s) => s && s !== "." && s !== "..")
+        .join("/");
+    }
+
+    function normalisasiNamaFile(raw) {
+      let f = (raw || "").trim().replace(/\\/g, "/");
+      if (!f) return "";
+      f = f.split("/").map((s) => s.trim()).filter((s) => s && s !== "." && s !== "..").join("/");
+      if (!f) return "";
+      if (!/\.txt$/i.test(f)) f += ".txt";
+      return f;
+    }
+
+    function gabungPath(folder, file) {
+      const fld = normalisasiFolder(folder);
+      const fl = normalisasiNamaFile(file);
+      return fld ? `${fld}/${fl}` : fl;
+    }
+
+    function encodePathUntukApi(path) {
+      return path.split("/").map(encodeURIComponent).join("/");
+    }
+
+    // UTF-8 Base64 aman untuk emoji / karakter non-ASCII dan file besar
+    function encodeBase64Utf8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binary = "";
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+      }
+      return btoa(binary);
+    }
+
+    function decodeBase64Utf8(b64) {
+      const clean = (b64 || "").replace(/\s+/g, "");
+      const binary = atob(clean);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return new TextDecoder("utf-8").decode(bytes);
+    }
+
+    // Simpan / muat localStorage
+    function muatKonfigGh() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(KEY_GH_CFG) || "{}");
+        return {
+          owner: (raw.owner || "").trim(),
+          repo: (raw.repo || "").trim(),
+          branch: (raw.branch || "main").trim() || "main",
+          folder: normalisasiFolder(raw.folder || ""),
+          token: (raw.token || "").trim()
+        };
+      } catch {
+        return { owner: "", repo: "", branch: "main", folder: "", token: "" };
+      }
+    }
+
+    function simpanKonfigGh() {
+      ghCfg = {
+        owner: ghOwner.value.trim(),
+        repo: ghRepo.value.trim(),
+        branch: ghBranch.value.trim() || "main",
+        folder: normalisasiFolder(ghFolder.value),
+        token: ghToken.value.trim()
+      };
+      ghFolder.value = ghCfg.folder;
+      localStorage.setItem(KEY_GH_CFG, JSON.stringify(ghCfg));
+      perbaruiBadgeKoneksi();
+    }
+
+    function muatKategori() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(KEY_CATS) || "null");
+        if (Array.isArray(raw) && raw.length > 0) {
+          const bersih = raw
+            .map((c) => ({
+              label: String(c.label || "").trim(),
+              file: normalisasiNamaFile(c.file || "")
+            }))
+            .filter((c) => c.file);
+          if (bersih.length > 0) {
+            return bersih.map((c) => ({ label: c.label || c.file.replace(/\.txt$/i, ""), file: c.file }));
+          }
+        }
+      } catch {}
+      return buatKategoriDefault();
+    }
+
+    function simpanKategori() {
+      localStorage.setItem(KEY_CATS, JSON.stringify(categories));
+    }
+
+    function perbaruiBadgeKoneksi() {
+      const siap = Boolean(ghCfg.owner && ghCfg.repo && ghCfg.token);
+      if (siap) {
+        connBadge.className = "conn-pill ok";
+        connBadge.textContent = `${ghCfg.owner}/${ghCfg.repo} (${ghCfg.branch})`;
+      } else {
+        connBadge.className = "conn-pill";
+        connBadge.textContent = "GitHub belum diatur";
+      }
+    }
+
+    function urlAman(url) {
+      if (!url) return false;
+      const b = url.trim().toLowerCase();
+      if (b.startsWith("javascript:") || b.startsWith("vbscript:") || b.startsWith("data:")) {
+        return false;
+      }
+      return true;
+    }
+
+    // Deteksi jenis media sama persis seperti galeri utama
+    function deteksiTipeMedia(rawUrl) {
+      const hasilDefault = { tipe: "gambar", openUrl: rawUrl, thumbUrl: "" };
+      if (!urlAman(rawUrl)) return hasilDefault;
+
+      let parsedUrl = null;
+      try {
+        parsedUrl = new URL(rawUrl, window.location.href);
+      } catch {}
+
+      if (parsedUrl) {
+        const host = parsedUrl.hostname.toLowerCase();
+        const path = parsedUrl.pathname;
+
+        if (
+          host === "youtu.be" ||
+          host === "youtube.com" ||
+          host === "www.youtube.com" ||
+          host === "m.youtube.com" ||
+          host === "music.youtube.com" ||
+          host === "youtube-nocookie.com" ||
+          host === "www.youtube-nocookie.com"
+        ) {
+          let videoId = "";
+          if (host === "youtu.be") {
+            videoId = path.split("/").filter(Boolean)[0] || "";
+          } else if (path === "/watch") {
+            videoId = parsedUrl.searchParams.get("v") || "";
+          } else {
+            const m = path.match(/^\/(shorts|embed|live|v)\/([^/?#]+)/i);
+            if (m) videoId = m[2];
+          }
+          if (/^[A-Za-z0-9_-]{11}$/.test(videoId)) {
+            return {
+              tipe: "youtube",
+              openUrl: rawUrl,
+              thumbUrl: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`
+            };
+          }
+        }
+
+        if (host === "drive.google.com" || host === "docs.google.com") {
+          let fileId = "";
+          const mFile = path.match(/\/file\/d\/([A-Za-z0-9_-]{10,})/i);
+          const mD = path.match(/\/d\/([A-Za-z0-9_-]{10,})/i);
+          if (mFile) fileId = mFile[1];
+          else if (mD) fileId = mD[1];
+          else fileId = parsedUrl.searchParams.get("id") || "";
+
+          if (/^[A-Za-z0-9_-]{10,}$/.test(fileId)) {
+            return {
+              tipe: "gdrive",
+              openUrl: `https://drive.google.com/file/d/${fileId}/view`,
+              thumbUrl: `https://drive.google.com/thumbnail?id=${fileId}&sz=w600`
+            };
+          }
+        }
+
+        if (/\.(mp4|webm|m4v|mov|ogg|ogv)$/i.test(path)) {
+          return { tipe: "video", openUrl: rawUrl, thumbUrl: "" };
+        }
+      } else {
+        const bersih = rawUrl.split(/[?#]/)[0];
+        if (/\.(mp4|webm|m4v|mov|ogg|ogv)$/i.test(bersih)) {
+          return { tipe: "video", openUrl: rawUrl, thumbUrl: "" };
+        }
+      }
+
+      return hasilDefault;
+    }
+
+    // Kalender
+    function isiDropdownBulanTahun() {
+      calBulan.innerHTML = "";
+      NAMA_BULAN.forEach((nama, idx) => {
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        opt.textContent = nama;
+        calBulan.appendChild(opt);
+      });
+
+      const tahunDariKategori = categories
+        .map((c) => {
+          const m = c.file.match(/^(\d{4})\.txt$/i);
+          return m ? Number(m[1]) : null;
+        })
+        .filter(Boolean);
+
+      const minY = Math.min(2009, viewYear, ...tahunDariKategori);
+      const maxY = Math.max(2030, viewYear, ...tahunDariKategori);
+
+      calTahun.innerHTML = "";
+      for (let y = minY; y <= maxY; y++) {
+        const opt = document.createElement("option");
+        opt.value = String(y);
+        opt.textContent = String(y);
+        calTahun.appendChild(opt);
+      }
+
+      calBulan.value = String(viewMonth);
+      calTahun.value = String(viewYear);
+    }
+
+    function renderKalender() {
+      isiDropdownBulanTahun();
+      calGrid.innerHTML = "";
+
+      const hariPertama = new Date(viewYear, viewMonth, 1).getDay();
+      const jumlahHari = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+      for (let s = 0; s < hariPertama; s++) {
+        const k = document.createElement("div");
+        k.className = "kal-sel kosong";
+        calGrid.appendChild(k);
+      }
+
+      for (let d = 1; d <= jumlahHari; d++) {
+        const ymd = formatYmd(viewYear, viewMonth + 1, d);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "kal-sel";
+        btn.textContent = String(d);
+        if (ymd === todayStr) btn.classList.add("hari-ini");
+        if (ymd === selectedDate) btn.classList.add("terpilih");
+        btn.addEventListener("click", () => {
+          selectedDate = ymd;
+          renderKalender();
+          autoPilihKategoriTahun();
+          perbaruiPratinjauBaris();
+        });
+        calGrid.appendChild(btn);
+      }
+
+      tanggalTerpilihLabel.textContent = `${formatTanggalIndo(selectedDate)} (${selectedDate})`;
+    }
+
+    function setKeSekarang(denganJam = true) {
+      const now = new Date();
+      todayStr = formatYmd(now.getFullYear(), now.getMonth() + 1, now.getDate());
+      selectedDate = todayStr;
+      viewYear = now.getFullYear();
+      viewMonth = now.getMonth();
+      chkPakaiTanggal.checked = true;
+      sinkronToggleTanggalJam();
+      if (denganJam) {
+        chkPakaiJam.checked = true;
+        inputJam.value = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+        sinkronToggleTanggalJam();
+      }
+      renderKalender();
+      autoPilihKategoriTahun();
+      perbaruiPratinjauBaris();
+    }
+
+    function sinkronToggleTanggalJam() {
+      const pakaiTgl = chkPakaiTanggal.checked;
+      kalenderWrap.hidden = !pakaiTgl;
+      jamSection.hidden = !pakaiTgl;
+
+      const pakaiJam = pakaiTgl && chkPakaiJam.checked;
+      inputJam.disabled = !pakaiJam;
+      selectZona.disabled = !pakaiJam;
+    }
+
+    // Kategori
+    function renderDropdownKategori(pertahankanNilai = true) {
+      const nilaiLama = pertahankanNilai ? selectKategori.value : "";
+      selectKategori.innerHTML = "";
+      categories.forEach((cat) => {
+        const opt = document.createElement("option");
+        opt.value = cat.file;
+        opt.textContent = cat.label === cat.file.replace(/\.txt$/i, "")
+          ? cat.file
+          : `${cat.label} (${cat.file})`;
+        selectKategori.appendChild(opt);
+      });
+
+      if (nilaiLama && categories.some((c) => c.file === nilaiLama)) {
+        selectKategori.value = nilaiLama;
+      } else {
+        autoPilihKategoriTahun();
+      }
+    }
+
+    function autoPilihKategoriTahun() {
+      autoYearNote.hidden = true;
+      autoYearNote.textContent = "";
+      if (!chkAutoTahun.checked || !chkPakaiTanggal.checked || !selectedDate) return;
+
+      const tahun = selectedDate.slice(0, 4);
+      const targetFile = `${tahun}.txt`;
+      const cocok = categories.find((c) => c.file.toLowerCase() === targetFile.toLowerCase());
+      if (cocok) {
+        selectKategori.value = cocok.file;
+      } else {
+        autoYearNote.textContent = `File ${targetFile} belum ada di daftar kategori. Tambahkan lewat "Kelola Kategori" atau pilih kategori lain.`;
+        autoYearNote.hidden = false;
+      }
+    }
+
+    function renderDaftarKelolaKategori() {
+      catList.innerHTML = "";
+      categories.forEach((cat, idx) => {
+        const row = document.createElement("div");
+        row.className = "cat-row";
+
+        const inpLabel = document.createElement("input");
+        inpLabel.type = "text";
+        inpLabel.value = cat.label;
+        inpLabel.placeholder = "Label";
+        inpLabel.dataset.idx = String(idx);
+        inpLabel.dataset.field = "label";
+
+        const inpFile = document.createElement("input");
+        inpFile.type = "text";
+        inpFile.value = cat.file;
+        inpFile.placeholder = "nama.txt";
+        inpFile.dataset.idx = String(idx);
+        inpFile.dataset.field = "file";
+
+        const btnHapus = document.createElement("button");
+        btnHapus.type = "button";
+        btnHapus.className = "btn-danger";
+        btnHapus.textContent = "×";
+        btnHapus.title = `Hapus ${cat.file}`;
+        btnHapus.addEventListener("click", () => {
+          if (categories.length <= 1) {
+            tampilStatus(catStatusMsg, "warn", "Minimal harus tersisa 1 kategori.");
+            return;
+          }
+          categories.splice(idx, 1);
+          simpanKategori();
+          renderDropdownKategori(true);
+          renderDaftarKelolaKategori();
+          isiDropdownBulanTahun();
+          tampilStatus(catStatusMsg, "ok", `Kategori "${cat.file}" dihapus.`);
+        });
+
+        row.append(inpLabel, inpFile, btnHapus);
+        catList.appendChild(row);
+      });
+    }
+
+    // Preview media & baris .txt
+    function bersihkanPreviewStage() {
+      const oldVid = previewStage.querySelector("video");
+      if (oldVid) {
+        oldVid.pause();
+        oldVid.removeAttribute("src");
+        oldVid.load();
+      }
+      previewStage.innerHTML = "";
+      previewFoot.innerHTML = "";
+    }
+
+    function perbaruiStatusUrlDanPreview() {
+      const rawUrl = inputUrl.value.trim();
+      const rawCover = inputCover.value.trim();
+      const info = deteksiTipeMedia(rawUrl);
+
+      if (!rawUrl || !urlAman(rawUrl)) {
+        detectedBadge.hidden = true;
+        coverGroup.hidden = true;
+        previewCard.hidden = true;
+        bersihkanPreviewStage();
+        return;
+      }
+
+      const labelMap = {
+        gambar: { teks: "FOTO", cls: "" },
+        video: { teks: "VIDEO", cls: "video" },
+        youtube: { teks: "YOUTUBE", cls: "youtube" },
+        gdrive: { teks: "GDRIVE", cls: "gdrive" }
+      };
+      const meta = labelMap[info.tipe] || labelMap.gambar;
+      detectedBadge.textContent = meta.teks;
+      detectedBadge.className = `type-badge ${meta.cls}`.trim();
+      detectedBadge.hidden = false;
+      coverGroup.hidden = info.tipe === "gambar";
+
+      bersihkanPreviewStage();
+      previewCard.hidden = false;
+
+      if (info.tipe === "video") {
+        const vid = document.createElement("video");
+        vid.src = rawUrl;
+        vid.controls = true;
+        vid.playsInline = true;
+        vid.preload = "metadata";
+        vid.setAttribute("referrerpolicy", "no-referrer");
+        if (rawCover && urlAman(rawCover)) vid.poster = rawCover;
+        vid.addEventListener("error", () => {
+          bersihkanPreviewStage();
+          const p = document.createElement("p");
+          p.className = "preview-msg";
+          p.textContent = "Pratinjau video gagal dimuat di halaman ini (bisa karena jaringan/pembatasan host seperti Imgur, atau URL bukan file video langsung).";
+          previewStage.appendChild(p);
+          tambahFooterPreview("Video langsung", info.openUrl);
+        });
+        previewStage.appendChild(vid);
+        tambahFooterPreview("Pratinjau video langsung", info.openUrl);
+      } else if (info.tipe === "youtube" || info.tipe === "gdrive") {
+        const thumb = (rawCover && urlAman(rawCover)) ? rawCover : info.thumbUrl;
+        const img = document.createElement("img");
+        img.src = thumb;
+        img.alt = "Thumbnail video";
+        img.referrerPolicy = info.tipe === "gdrive" ? "strict-origin-when-cross-origin" : "no-referrer";
+        img.addEventListener("error", () => {
+          if (rawCover && info.thumbUrl && !img.dataset.triedFallback) {
+            img.dataset.triedFallback = "1";
+            img.src = info.thumbUrl;
+            return;
+          }
+          previewStage.innerHTML = "";
+          const p = document.createElement("p");
+          p.className = "preview-msg";
+          p.textContent = info.tipe === "gdrive"
+            ? "Thumbnail Drive tidak tampil (pastikan akses file disetel ke 'Siapa saja yang memiliki link')."
+            : "Thumbnail YouTube gagal dimuat.";
+          previewStage.appendChild(p);
+        });
+        previewStage.appendChild(img);
+        tambahFooterPreview(info.tipe === "youtube" ? "Video YouTube terdeteksi" : "Video Google Drive terdeteksi", info.openUrl);
+      } else {
+        const img = document.createElement("img");
+        img.src = rawUrl;
+        img.alt = "Pratinjau foto";
+        img.referrerPolicy = "no-referrer";
+        img.addEventListener("error", () => {
+          previewStage.innerHTML = "";
+          const p = document.createElement("p");
+          p.className = "preview-msg";
+          p.textContent = "Pratinjau gambar gagal dimuat. Periksa kembali URL.";
+          previewStage.appendChild(p);
+        });
+        previewStage.appendChild(img);
+        tambahFooterPreview("Pratinjau foto", info.openUrl);
+      }
+    }
+
+    function tambahFooterPreview(label, url) {
+      previewFoot.innerHTML = "";
+      const span = document.createElement("span");
+      span.textContent = label;
+      const a = document.createElement("a");
+      a.href = url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = "Buka di tab baru";
+      previewFoot.append(span, a);
+    }
+
+    function susunBarisTxt() {
+      const url = inputUrl.value.trim().replace(/[\r\n]+/g, "");
+      if (!url || !urlAman(url)) return "";
+
+      const info = deteksiTipeMedia(url);
+      const judul = inputJudul.value.trim().replace(/[\r\n]+/g, " ").replace(/\|/g, "-");
+      const cover = info.tipe !== "gambar" ? inputCover.value.trim().replace(/[\r\n]+/g, "") : "";
+
+      const bagian = [];
+      if (chkPakaiTanggal.checked && selectedDate) {
+        bagian.push(selectedDate);
+        if (chkPakaiJam.checked && inputJam.value) {
+          const zona = selectZona.value;
+          bagian.push(zona ? `${inputJam.value} ${zona}` : inputJam.value);
+        }
+      }
+
+      if (judul) bagian.push(judul);
+      bagian.push(url);
+      if (cover && urlAman(cover)) bagian.push(cover);
+
+      return bagian.join(" | ");
+    }
+
+    function perbaruiPratinjauBaris() {
+      const baris = susunBarisTxt();
+      const targetFile = selectKategori.value || "(belum dipilih)";
+      const fullPath = gabungPath(ghCfg.folder, targetFile);
+      if (!baris) {
+        barisPreview.textContent = "(Isi URL media untuk melihat hasil baris)";
+      } else {
+        barisPreview.textContent = `Tujuan: ${fullPath}\n${baris}`;
+      }
+    }
+
+    // GitHub REST API
+    function headerGh() {
+      return {
+        "Accept": "application/vnd.github+json",
+        "Authorization": `Bearer ${ghCfg.token}`,
+        "X-GitHub-Api-Version": "2022-11-28"
+      };
+    }
+
+    async function pesanErrorApi(res) {
+      let detail = "";
+      try {
+        const j = await res.json();
+        detail = j && j.message ? ` (${j.message})` : "";
+      } catch {}
+      if (res.status === 401) return `Token tidak valid atau kedaluwarsa [401]${detail}.`;
+      if (res.status === 403) return `Akses ditolak [403]${detail}. Pastikan token punya izin Contents: Read and write untuk repo ini.`;
+      if (res.status === 404) return `Repo, branch, atau file tidak ditemukan [404]${detail}.`;
+      if (res.status === 409) return `Terjadi konflik versi file [409]${detail}. Coba tekan Submit ulang.`;
+      if (res.status === 422) return `Data commit ditolak GitHub [422]${detail}.`;
+      return `Gagal menghubungi GitHub [${res.status}]${detail}.`;
+    }
+
+    function pastikanKonfigLengkap(targetEl) {
+      simpanKonfigGh();
+      if (!ghCfg.owner || !ghCfg.repo || !ghCfg.token) {
+        ghPanel.open = true;
+        tampilStatus(targetEl, "warn", "Lengkapi Username GitHub, Nama Repo, dan Personal Access Token di panel Koneksi GitHub terlebih dahulu.");
+        return false;
+      }
+      return true;
+    }
+
+    async function tesKoneksi() {
+      if (!pastikanKonfigLengkap(ghStatusMsg)) return;
+      btnTestGh.disabled = true;
+      btnTestGh.textContent = "Cek...";
+      sembunyikanStatus(ghStatusMsg);
+
+      try {
+        const urlRepo = `https://api.github.com/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}`;
+        const resRepo = await fetch(urlRepo, { headers: headerGh(), cache: "no-store" });
+        if (!resRepo.ok) throw new Error(await pesanErrorApi(resRepo));
+        const repoData = await resRepo.json();
+
+        const urlBranch = `${urlRepo}/branches/${encodeURIComponent(ghCfg.branch)}`;
+        const resBranch = await fetch(urlBranch, { headers: headerGh(), cache: "no-store" });
+        if (!resBranch.ok) throw new Error(`Branch "${ghCfg.branch}" tidak ditemukan atau tidak bisa diakses.`);
+
+        const vis = repoData.private ? "Private" : "Public";
+        const warnPush = repoData.permissions && repoData.permissions.push === false
+          ? " Peringatan: akun/token tampak tidak punya izin push."
+          : "";
+        tampilStatus(
+          ghStatusMsg,
+          warnPush ? "warn" : "ok",
+          `Terhubung ke ${repoData.full_name} (${vis}) di branch "${ghCfg.branch}". Pastikan token diberi izin Contents: Read and write.${warnPush}`
+        );
+      } catch (err) {
+        tampilStatus(ghStatusMsg, "err", err.message || "Gagal memeriksa koneksi.");
+      } finally {
+        btnTestGh.disabled = false;
+        btnTestGh.textContent = "Tes";
+      }
+    }
+
+    async function ambilIsiFileGh(path) {
+      const apiBase = `https://api.github.com/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}`;
+      const urlFile = `${apiBase}/contents/${encodePathUntukApi(path)}?ref=${encodeURIComponent(ghCfg.branch)}`;
+      const res = await fetch(urlFile, { headers: headerGh(), cache: "no-store" });
+
+      if (res.status === 404) {
+        // Bedakan: file belum ada vs repo/branch salah
+        const cekBranch = await fetch(`${apiBase}/branches/${encodeURIComponent(ghCfg.branch)}`, {
+          headers: headerGh(),
+          cache: "no-store"
+        });
+        if (!cekBranch.ok) {
+          throw new Error(await pesanErrorApi(cekBranch));
+        }
+        return { exists: false, sha: null, content: "", size: 0 };
+      }
+
+      if (!res.ok) {
+        throw new Error(await pesanErrorApi(res));
+      }
+
+      const data = await res.json();
+      if (data.size > 1000000 || (data.size > 0 && !data.content)) {
+        throw new Error(`Ukuran file "${path}" melebihi batas 1 MB GitHub Contents API. Buat file kategori baru agar aman dan tidak tertimpa.`);
+      }
+
+      return {
+        exists: true,
+        sha: data.sha,
+        content: data.content ? decodeBase64Utf8(data.content) : "",
+        size: data.size || 0
+      };
+    }
+
+    async function simpanIsiFileGh(path, content, sha, commitMessage) {
+      const urlFile = `https://api.github.com/repos/${encodeURIComponent(ghCfg.owner)}/${encodeURIComponent(ghCfg.repo)}/contents/${encodePathUntukApi(path)}`;
+      const bodyObj = {
+        message: commitMessage,
+        content: encodeBase64Utf8(content),
+        branch: ghCfg.branch
+      };
+      if (sha) bodyObj.sha = sha;
+
+      const res = await fetch(urlFile, {
+        method: "PUT",
+        headers: {
+          ...headerGh(),
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(bodyObj)
+      });
+
+      if (!res.ok) {
+        throw new Error(await pesanErrorApi(res));
+      }
+      return res.json();
+    }
+
+    function cariDuplikatUrl(content, targetUrl) {
+      const lines = content.replace(/\r\n/g, "\n").split("\n");
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line || line.startsWith("#")) continue;
+        const parts = line.split("|").map((x) => x.trim());
+        if (parts.some((p) => p === targetUrl)) {
+          return { lineNumber: i + 1, line };
+        }
+      }
+      return null;
+    }
+
+    async function kirimKeGithub() {
+      sembunyikanStatus(submitFeedback);
+      if (!pastikanKonfigLengkap(submitFeedback)) return;
+
+      const targetUrl = inputUrl.value.trim();
+      if (!targetUrl || !urlAman(targetUrl)) {
+        tampilStatus(submitFeedback, "warn", "Masukkan URL foto/video yang valid terlebih dahulu.");
+        inputUrl.focus();
+        return;
+      }
+
+      const fileName = selectKategori.value;
+      if (!fileName) {
+        tampilStatus(submitFeedback, "warn", "Pilih kategori / file .txt tujuan.");
+        return;
+      }
+
+      const barisBaru = susunBarisTxt();
+      if (!barisBaru) {
+        tampilStatus(submitFeedback, "warn", "Format baris belum valid.");
+        return;
+      }
+
+      const fullPath = gabungPath(ghCfg.folder, fileName);
+      btnSubmit.disabled = true;
+      btnSubmit.classList.remove("success");
+      btnSubmit.textContent = "Mengirim ke GitHub...";
+
+      try {
+        const existing = await ambilIsiFileGh(fullPath);
+
+        if (chkCekDuplikat.checked && existing.exists) {
+          const dup = cariDuplikatUrl(existing.content, targetUrl);
+          if (dup) {
+            tampilStatus(
+              submitFeedback,
+              "warn",
+              `URL ini sudah ada di "${fullPath}" baris #${dup.lineNumber}. Hilangkan centang "Cegah URL duplikat" jika tetap ingin menambahkan.`
+            );
+            return;
+          }
+        }
+
+        const cleanOld = existing.content.replace(/\r\n/g, "\n").replace(/\n+$/, "");
+        let newContent = "";
+        if (!cleanOld) {
+          newContent = `${barisBaru}\n`;
+        } else if (selectPosisi.value === "atas") {
+          newContent = `${barisBaru}\n${cleanOld}\n`;
+        } else {
+          newContent = `${cleanOld}\n${barisBaru}\n`;
+        }
+
+        const labelTgl = (chkPakaiTanggal.checked && selectedDate) ? ` (${selectedDate})` : "";
+        const aksiCommit = existing.exists ? `Tambah media ke ${fullPath}${labelTgl}` : `Buat ${fullPath} dan tambah media${labelTgl}`;
+        const hasilPut = await simpanIsiFileGh(fullPath, newContent, existing.sha, aksiCommit);
+
+        const totalBarisAktif = newContent.split("\n").filter((b) => b.trim() && !b.trim().startsWith("#")).length;
+        const commitUrl = hasilPut && hasilPut.commit ? hasilPut.commit.html_url : "";
+
+        btnSubmit.classList.add("success");
+        btnSubmit.textContent = "✓ Tersimpan di GitHub";
+        setTimeout(() => {
+          btnSubmit.classList.remove("success");
+          btnSubmit.textContent = "Submit ke GitHub";
+        }, 2200);
+
+        tampilStatus(
+          submitFeedback,
+          "ok",
+          `Berhasil disimpan ke "${fullPath}" (sekarang ${totalBarisAktif} entri). Perubahan di GitHub Pages biasanya tampil dalam ±30–120 detik.`,
+          commitUrl ? { url: commitUrl, label: "Lihat commit" } : null
+        );
+
+        // Kosongkan input media agar siap tambah berikutnya (tanggal/jam/kategori tetap)
+        inputUrl.value = "";
+        inputJudul.value = "";
+        inputCover.value = "";
+        perbaruiStatusUrlDanPreview();
+        perbaruiPratinjauBaris();
+
+        if (lastLoadedPath === fullPath && document.getElementById("riwayatPanel").open) {
+          muatIsiFileTerpilih();
+        }
+      } catch (err) {
+        tampilStatus(submitFeedback, "err", err.message || "Gagal menyimpan ke GitHub.");
+      } finally {
+        btnSubmit.disabled = false;
+        if (!btnSubmit.classList.contains("success")) {
+          btnSubmit.textContent = "Submit ke GitHub";
+        }
+      }
+    }
+
+    async function muatIsiFileTerpilih() {
+      sembunyikanStatus(fileStatusMsg);
+      fileLinesList.innerHTML = "";
+      if (!pastikanKonfigLengkap(fileStatusMsg)) return;
+
+      const fileName = selectKategori.value;
+      const fullPath = gabungPath(ghCfg.folder, fileName);
+      lastLoadedPath = fullPath;
+
+      btnLoadFile.disabled = true;
+      btnLoadFile.textContent = "Memuat...";
+
+      try {
+        const fileData = await ambilIsiFileGh(fullPath);
+        if (!fileData.exists) {
+          tampilStatus(fileStatusMsg, "warn", `File "${fullPath}" belum ada di repo. File akan dibuat otomatis saat kamu klik Submit.`);
+          return;
+        }
+
+        const rawLines = fileData.content.replace(/\r\n/g, "\n").split("\n");
+        const entri = [];
+        rawLines.forEach((txt, idx) => {
+          if (txt.trim()) entri.push({ idx, text: txt });
+        });
+
+        tampilStatus(fileStatusMsg, "ok", `"${fullPath}" memuat ${entri.length} baris tidak kosong.`);
+
+        if (entri.length === 0) return;
+
+        // Tampilkan dari baris terbaru (bawah ke atas)
+        entri.reverse().slice(0, 60).forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "file-line-item";
+
+          const txtDiv = document.createElement("div");
+          txtDiv.className = "file-line-text";
+          const numSpan = document.createElement("span");
+          numSpan.className = "file-line-num";
+          numSpan.textContent = `#${item.idx + 1}`;
+          txtDiv.append(numSpan, document.createTextNode(item.text));
+
+          const btnDel = document.createElement("button");
+          btnDel.type = "button";
+          btnDel.className = "btn-danger";
+          btnDel.textContent = "Hapus";
+          btnDel.addEventListener("click", () => hapusBarisFile(fullPath, item.idx, item.text, btnDel));
+
+          row.append(txtDiv, btnDel);
+          fileLinesList.appendChild(row);
+        });
+      } catch (err) {
+        tampilStatus(fileStatusMsg, "err", err.message || "Gagal memuat file.");
+      } finally {
+        btnLoadFile.disabled = false;
+        btnLoadFile.textContent = "Muat Isi File";
+      }
+    }
+
+    async function hapusBarisFile(fullPath, targetIdx, expectedText, tombol) {
+      if (!confirm(`Hapus baris #${targetIdx + 1} dari "${fullPath}"?\n\n${expectedText}`)) return;
+      tombol.disabled = true;
+      tombol.textContent = "...";
+
+      try {
+        const latest = await ambilIsiFileGh(fullPath);
+        if (!latest.exists) throw new Error("File tidak ditemukan.");
+        const lines = latest.content.replace(/\r\n/g, "\n").split("\n");
+        if (lines[targetIdx] !== expectedText) {
+          throw new Error("Isi file sudah berubah sejak terakhir dimuat. Klik 'Muat Isi File' lalu coba lagi.");
+        }
+        lines.splice(targetIdx, 1);
+        const sisa = lines.join("\n").replace(/\n+$/, "");
+        const newContent = sisa ? `${sisa}\n` : "";
+
+        await simpanIsiFileGh(fullPath, newContent, latest.sha, `Hapus 1 baris dari ${fullPath}`);
+        muatIsiFileTerpilih();
+      } catch (err) {
+        tampilStatus(fileStatusMsg, "err", err.message || "Gagal menghapus baris.");
+        tombol.disabled = false;
+        tombol.textContent = "Hapus";
+      }
+    }
+
+    // Event listeners
+    btnToggleToken.addEventListener("click", () => {
+      const hiddenNow = ghToken.type === "password";
+      ghToken.type = hiddenNow ? "text" : "password";
+      btnToggleToken.textContent = hiddenNow ? "Tutup" : "Lihat";
+    });
+
+    btnSaveGh.addEventListener("click", () => {
+      simpanKonfigGh();
+      if (ghCfg.owner && ghCfg.repo && ghCfg.token) {
+        tampilStatus(ghStatusMsg, "ok", "Pengaturan tersimpan di browser perangkat ini.");
+      } else {
+        tampilStatus(ghStatusMsg, "warn", "Pengaturan disimpan, tetapi beberapa kolom wajib masih kosong.");
+      }
+      perbaruiPratinjauBaris();
+    });
+
+    btnTestGh.addEventListener("click", tesKoneksi);
+
+    btnClearGh.addEventListener("click", () => {
+      if (!confirm("Hapus konfigurasi & token GitHub dari browser ini?")) return;
+      localStorage.removeItem(KEY_GH_CFG);
+      ghCfg = { owner: "", repo: "", branch: "main", folder: "", token: "" };
+      ghOwner.value = "";
+      ghRepo.value = "";
+      ghBranch.value = "main";
+      ghFolder.value = "";
+      ghToken.value = "";
+      perbaruiBadgeKoneksi();
+      perbaruiPratinjauBaris();
+      tampilStatus(ghStatusMsg, "ok", "Token dan pengaturan dihapus dari browser ini.");
+    });
+
+    function jadwalkanPreview() {
+      clearTimeout(previewTimer);
+      previewTimer = setTimeout(perbaruiStatusUrlDanPreview, 320);
+      perbaruiPratinjauBaris();
+    }
+
+    inputUrl.addEventListener("input", jadwalkanPreview);
+    inputCover.addEventListener("input", jadwalkanPreview);
+    inputJudul.addEventListener("input", perbaruiPratinjauBaris);
+
+    chkPakaiTanggal.addEventListener("change", () => {
+      sinkronToggleTanggalJam();
+      autoPilihKategoriTahun();
+      perbaruiPratinjauBaris();
+    });
+
+    chkPakaiJam.addEventListener("change", () => {
+      sinkronToggleTanggalJam();
+      perbaruiPratinjauBaris();
+    });
+
+    inputJam.addEventListener("input", perbaruiPratinjauBaris);
+    selectZona.addEventListener("change", perbaruiPratinjauBaris);
+    selectKategori.addEventListener("change", () => {
+      autoYearNote.hidden = true;
+      perbaruiPratinjauBaris();
+    });
+    chkAutoTahun.addEventListener("change", () => {
+      autoPilihKategoriTahun();
+      perbaruiPratinjauBaris();
+    });
+
+    calPrev.addEventListener("click", () => {
+      viewMonth -= 1;
+      if (viewMonth < 0) {
+        viewMonth = 11;
+        viewYear -= 1;
+      }
+      renderKalender();
+    });
+
+    calNext.addEventListener("click", () => {
+      viewMonth += 1;
+      if (viewMonth > 11) {
+        viewMonth = 0;
+        viewYear += 1;
+      }
+      renderKalender();
+    });
+
+    calBulan.addEventListener("change", () => {
+      viewMonth = Number(calBulan.value);
+      renderKalender();
+    });
+
+    calTahun.addEventListener("change", () => {
+      viewYear = Number(calTahun.value);
+      renderKalender();
+    });
+
+    btnHariIni.addEventListener("click", () => setKeSekarang(false));
+    btnSekarang.addEventListener("click", () => setKeSekarang(true));
+    btnKosongJam.addEventListener("click", () => {
+      chkPakaiJam.checked = false;
+      inputJam.value = "";
+      sinkronToggleTanggalJam();
+      perbaruiPratinjauBaris();
+    });
+
+    btnToggleKelola.addEventListener("click", () => {
+      const buka = kelolaPanel.hidden;
+      kelolaPanel.hidden = !buka;
+      btnToggleKelola.textContent = buka ? "Tutup Kelola" : "Kelola Kategori";
+      if (buka) {
+        sembunyikanStatus(catStatusMsg);
+        renderDaftarKelolaKategori();
+      }
+    });
+
+    btnSaveCats.addEventListener("click", () => {
+      const baru = [];
+      const seen = new Set();
+      const rows = catList.querySelectorAll(".cat-row");
+      for (const row of rows) {
+        const lbl = row.querySelector('[data-field="label"]').value.trim();
+        const fl = normalisasiNamaFile(row.querySelector('[data-field="file"]').value);
+        if (!fl) continue;
+        const key = fl.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        baru.push({ label: lbl || fl.replace(/\.txt$/i, ""), file: fl });
+      }
+      if (baru.length === 0) {
+        tampilStatus(catStatusMsg, "warn", "Minimal harus ada 1 kategori valid.");
+        return;
+      }
+      categories = baru;
+      simpanKategori();
+      renderDropdownKategori(true);
+      renderDaftarKelolaKategori();
+      isiDropdownBulanTahun();
+      perbaruiPratinjauBaris();
+      tampilStatus(catStatusMsg, "ok", `${categories.length} kategori tersimpan.`);
+    });
+
+    btnAddCat.addEventListener("click", () => {
+      const fl = normalisasiNamaFile(newCatFile.value || newCatLabel.value);
+      const lbl = newCatLabel.value.trim() || fl.replace(/\.txt$/i, "");
+      if (!fl) {
+        tampilStatus(catStatusMsg, "warn", "Isi nama file kategori, misalnya 2028.txt atau alam.txt.");
+        return;
+      }
+      if (categories.some((c) => c.file.toLowerCase() === fl.toLowerCase())) {
+        tampilStatus(catStatusMsg, "warn", `File "${fl}" sudah ada di daftar.`);
+        return;
+      }
+      categories.push({ label: lbl, file: fl });
+      simpanKategori();
+      newCatLabel.value = "";
+      newCatFile.value = "";
+      renderDropdownKategori(true);
+      selectKategori.value = fl;
+      renderDaftarKelolaKategori();
+      isiDropdownBulanTahun();
+      autoYearNote.hidden = true;
+      perbaruiPratinjauBaris();
+      tampilStatus(catStatusMsg, "ok", `Kategori "${fl}" ditambahkan.`);
+    });
+
+    btnCopyDaftarFile.addEventListener("click", async () => {
+      const arrStr = categories.map((c) => `  ${JSON.stringify(gabungPath(ghCfg.folder, c.file))}`).join(",\n");
+      const snippet = `const daftarFile = [\n${arrStr}\n];`;
+      const ok = await salinTeks(snippet);
+      tampilStatus(catStatusMsg, ok ? "ok" : "warn", ok
+        ? "Snippet daftarFile berhasil disalin. Tempel menggantikan daftarFile di HTML galeri utamamu."
+        : "Gagal menyalin otomatis."
+      );
+    });
+
+    btnResetCat.addEventListener("click", () => {
+      if (!confirm("Kembalikan daftar kategori ke default 2009.txt – 2027.txt?")) return;
+      categories = buatKategoriDefault();
+      simpanKategori();
+      renderDropdownKategori(false);
+      renderDaftarKelolaKategori();
+      isiDropdownBulanTahun();
+      perbaruiPratinjauBaris();
+      tampilStatus(catStatusMsg, "ok", "Kategori dikembalikan ke 2009–2027.");
+    });
+
+    btnCopyBaris.addEventListener("click", async () => {
+      const baris = susunBarisTxt();
+      if (!baris) {
+        tampilStatus(submitFeedback, "warn", "Belum ada baris untuk disalin.");
+        return;
+      }
+      const ok = await salinTeks(baris);
+      tampilStatus(submitFeedback, ok ? "ok" : "warn", ok ? "Baris disalin ke clipboard." : "Gagal menyalin otomatis.");
+    });
+
+    btnResetForm.addEventListener("click", () => {
+      inputUrl.value = "";
+      inputJudul.value = "";
+      inputCover.value = "";
+      sembunyikanStatus(submitFeedback);
+      perbaruiStatusUrlDanPreview();
+      perbaruiPratinjauBaris();
+    });
+
+    btnSubmit.addEventListener("click", kirimKeGithub);
+    btnLoadFile.addEventListener("click", muatIsiFileTerpilih);
+
+    // Inisialisasi awal
+    ghOwner.value = ghCfg.owner;
+    ghRepo.value = ghCfg.repo;
+    ghBranch.value = ghCfg.branch;
+    ghFolder.value = ghCfg.folder;
+    ghToken.value = ghCfg.token;
+    perbaruiBadgeKoneksi();
+    if (ghCfg.owner && ghCfg.repo && ghCfg.token) {
+      ghPanel.open = false;
+    }
+
+    inputJam.value = `${pad2(nowInit.getHours())}:${pad2(nowInit.getMinutes())}`;
+    renderDropdownKategori(false);
+    renderKalender();
+    sinkronToggleTanggalJam();
+    perbaruiPratinjauBaris();
+  </script>
+</body>
+</html>
